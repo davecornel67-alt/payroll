@@ -1,0 +1,6 @@
+{
+  "name": "Payroll Management",
+  "description": "Complete payroll management software for tracking employee hours, processing pay runs, calculating taxes and deductions, and generating payslips.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

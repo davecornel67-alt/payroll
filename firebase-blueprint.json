@@ -1,0 +1,464 @@
+{
+  "entities": {
+    "companySettings": {
+      "title": "Company Settings",
+      "description": "Global enterprise payroll configuration and statutory parameters",
+      "type": "object",
+      "properties": {
+        "companyName": {
+          "type": "string",
+          "description": "Commercial company trading name",
+          "maxLength": 120
+        },
+        "legalEntityName": {
+          "type": "string",
+          "description": "Full legal registered entity name",
+          "maxLength": 140
+        },
+        "ein": {
+          "type": "string",
+          "description": "Employer identification number",
+          "maxLength": 30
+        },
+        "phone": {
+          "type": "string",
+          "description": "Corporate payroll telephone",
+          "maxLength": 30
+        },
+        "email": {
+          "type": "string",
+          "description": "Corporate payroll email address",
+          "maxLength": 100
+        },
+        "address": {
+          "type": "string",
+          "description": "Headquarters street address",
+          "maxLength": 200
+        },
+        "city": {
+          "type": "string",
+          "description": "City of operation",
+          "maxLength": 60
+        },
+        "state": {
+          "type": "string",
+          "description": "State or province code",
+          "maxLength": 10
+        },
+        "zip": {
+          "type": "string",
+          "description": "Postal zip code",
+          "maxLength": 20
+        },
+        "currencySymbol": {
+          "type": "string",
+          "description": "Active currency symbol",
+          "maxLength": 10
+        },
+        "standardWorkHoursPerWeek": {
+          "type": "number",
+          "description": "Standard working weekly hours baseline"
+        },
+        "overtimeThresholdWeekly": {
+          "type": "number",
+          "description": "Weekly overtime threshold"
+        },
+        "defaultOvertimeMultiplier": {
+          "type": "number",
+          "description": "Multiplier for overtime wages"
+        },
+        "payFrequency": {
+          "type": "string",
+          "description": "Pay schedule frequency",
+          "enum": ["weekly", "biweekly", "semimonthly", "monthly"]
+        },
+        "futaRate": {
+          "type": "number",
+          "description": "Federal unemployment statutory rate"
+        },
+        "sutaRate": {
+          "type": "number",
+          "description": "State unemployment statutory rate"
+        },
+        "socialSecurityRate": {
+          "type": "number",
+          "description": "Social Security tax rate"
+        },
+        "medicareRate": {
+          "type": "number",
+          "description": "Medicare tax rate"
+        }
+      },
+      "required": [
+        "companyName",
+        "legalEntityName",
+        "currencySymbol",
+        "payFrequency"
+      ]
+    },
+    "employee": {
+      "title": "Employee",
+      "description": "Employee profile, compensation structure, tax and direct deposit settings",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique employee identification identifier",
+          "maxLength": 128
+        },
+        "firstName": {
+          "type": "string",
+          "description": "Legal first name",
+          "maxLength": 60
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Legal last name",
+          "maxLength": 60
+        },
+        "email": {
+          "type": "string",
+          "description": "Work email address",
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact telephone number",
+          "maxLength": 30
+        },
+        "avatarColor": {
+          "type": "string",
+          "description": "UI badge color styling token",
+          "maxLength": 40
+        },
+        "role": {
+          "type": "string",
+          "description": "Job title or position designation",
+          "maxLength": 80
+        },
+        "department": {
+          "type": "string",
+          "description": "Organizational department unit",
+          "maxLength": 60
+        },
+        "employmentType": {
+          "type": "string",
+          "description": "Employment status classification",
+          "enum": ["full_time", "part_time", "contractor"]
+        },
+        "payType": {
+          "type": "string",
+          "description": "Compensation payment modality",
+          "enum": ["hourly", "salary"]
+        },
+        "payRate": {
+          "type": "number",
+          "description": "Hourly wage or annual salary figure"
+        },
+        "overtimeMultiplier": {
+          "type": "number",
+          "description": "Employee overtime compensation multiplier"
+        },
+        "status": {
+          "type": "string",
+          "description": "Roster activity status",
+          "enum": ["active", "on_leave", "terminated"]
+        },
+        "hireDate": {
+          "type": "string",
+          "description": "Date of initial employment hire",
+          "maxLength": 20
+        },
+        "taxFilingStatus": {
+          "type": "string",
+          "description": "Statutory tax filing classification",
+          "enum": ["single", "married", "head_of_household"]
+        },
+        "federalAllowances": {
+          "type": "number",
+          "description": "Number of W-4 federal withholding allowances"
+        },
+        "stateTaxRate": {
+          "type": "number",
+          "description": "State income tax rate percentage"
+        },
+        "additionalFederalWithholding": {
+          "type": "number",
+          "description": "Additional per-paycheck federal withholding"
+        },
+        "ssnLast4": {
+          "type": "string",
+          "description": "Last 4 digits of Social Security Number",
+          "maxLength": 10
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "payType",
+        "payRate",
+        "status"
+      ]
+    },
+    "timeEntry": {
+      "title": "Time Entry",
+      "description": "Clock in/out timesheet log record for an employee",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique timesheet entry identifier",
+          "maxLength": 128
+        },
+        "employeeId": {
+          "type": "string",
+          "description": "Foreign key reference to employee",
+          "maxLength": 128
+        },
+        "date": {
+          "type": "string",
+          "description": "Calendar shift date YYYY-MM-DD",
+          "maxLength": 20
+        },
+        "clockIn": {
+          "type": "string",
+          "description": "Clock-in time stamp string",
+          "maxLength": 10
+        },
+        "clockOut": {
+          "type": "string",
+          "description": "Clock-out time stamp string",
+          "maxLength": 10
+        },
+        "regularHours": {
+          "type": "number",
+          "description": "Standard work hours logged"
+        },
+        "overtimeHours": {
+          "type": "number",
+          "description": "Overtime work hours logged"
+        },
+        "ptoHours": {
+          "type": "number",
+          "description": "Paid time off hours logged"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Shift commentary notes",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "description": "Approval workflow status",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "approvedBy": {
+          "type": "string",
+          "description": "Approving supervisor identifier or name",
+          "maxLength": 80
+        },
+        "approvedAt": {
+          "type": "string",
+          "description": "Timestamp of approval",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "id",
+        "employeeId",
+        "date",
+        "regularHours",
+        "status"
+      ]
+    },
+    "payRun": {
+      "title": "Pay Run",
+      "description": "Executed payroll cycle batch calculation and disbursement summary",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique pay cycle run identifier",
+          "maxLength": 128
+        },
+        "periodName": {
+          "type": "string",
+          "description": "Human descriptive cycle label",
+          "maxLength": 100
+        },
+        "periodStart": {
+          "type": "string",
+          "description": "Cycle start date YYYY-MM-DD",
+          "maxLength": 20
+        },
+        "periodEnd": {
+          "type": "string",
+          "description": "Cycle end date YYYY-MM-DD",
+          "maxLength": 20
+        },
+        "paymentDate": {
+          "type": "string",
+          "description": "Disbursement direct deposit date YYYY-MM-DD",
+          "maxLength": 20
+        },
+        "payFrequency": {
+          "type": "string",
+          "description": "Pay cycle interval",
+          "enum": ["weekly", "biweekly", "semimonthly", "monthly"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle state of the pay run batch",
+          "enum": ["draft", "completed", "void"]
+        },
+        "totalGross": {
+          "type": "number",
+          "description": "Aggregate gross payroll disbursement"
+        },
+        "totalNet": {
+          "type": "number",
+          "description": "Aggregate net employee take-home"
+        },
+        "totalEmployeeTaxes": {
+          "type": "number",
+          "description": "Total employee withholding taxes"
+        },
+        "totalEmployerTaxes": {
+          "type": "number",
+          "description": "Total employer statutory tax cost"
+        },
+        "totalDeductions": {
+          "type": "number",
+          "description": "Total pre-tax employee deductions"
+        },
+        "totalPayrollCost": {
+          "type": "number",
+          "description": "Total company expense for pay run"
+        },
+        "employeeCount": {
+          "type": "number",
+          "description": "Count of paid employees in cycle"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "id",
+        "periodName",
+        "periodStart",
+        "periodEnd",
+        "paymentDate",
+        "status",
+        "totalGross",
+        "totalNet"
+      ]
+    },
+    "payslip": {
+      "title": "Payslip",
+      "description": "Itemized employee earnings, deductions, and tax withholdings statement",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique payslip statement identifier",
+          "maxLength": 128
+        },
+        "payRunId": {
+          "type": "string",
+          "description": "Parent pay run foreign key",
+          "maxLength": 128
+        },
+        "employeeId": {
+          "type": "string",
+          "description": "Employee foreign key identifier",
+          "maxLength": 128
+        },
+        "employeeName": {
+          "type": "string",
+          "description": "Full employee legal name",
+          "maxLength": 120
+        },
+        "employeeRole": {
+          "type": "string",
+          "description": "Role designation",
+          "maxLength": 80
+        },
+        "employeeDepartment": {
+          "type": "string",
+          "description": "Department unit name",
+          "maxLength": 60
+        },
+        "employeeEmail": {
+          "type": "string",
+          "description": "Recipient email",
+          "maxLength": 100
+        },
+        "periodStart": {
+          "type": "string",
+          "description": "Statement start date",
+          "maxLength": 20
+        },
+        "periodEnd": {
+          "type": "string",
+          "description": "Statement end date",
+          "maxLength": 20
+        },
+        "paymentDate": {
+          "type": "string",
+          "description": "Payment execution date",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "description": "Disbursement state",
+          "enum": ["paid", "pending", "void"]
+        }
+      },
+      "required": [
+        "id",
+        "payRunId",
+        "employeeId",
+        "employeeName",
+        "paymentDate",
+        "status"
+      ]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/companySettings"
+      },
+      "description": "Company payroll configuration and statutory parameters"
+    },
+    "/employees/{employeeId}": {
+      "schema": {
+        "$ref": "#/entities/employee"
+      },
+      "description": "Active and archived company workforce roster records"
+    },
+    "/timeEntries/{timeEntryId}": {
+      "schema": {
+        "$ref": "#/entities/timeEntry"
+      },
+      "description": "Employee timesheet records and clock logs"
+    },
+    "/payRuns/{payRunId}": {
+      "schema": {
+        "$ref": "#/entities/payRun"
+      },
+      "description": "Historical and active company pay cycle runs"
+    },
+    "/payslips/{payslipId}": {
+      "schema": {
+        "$ref": "#/entities/payslip"
+      },
+      "description": "Itemized employee pay stubs and earnings statements"
+    }
+  }
+}

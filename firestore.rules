@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'davecornel67@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Entity Validation Helpers
+    function isValidCompanySettings(data) {
+      return data.companyName is string && data.companyName.size() <= 120 &&
+             data.legalEntityName is string && data.legalEntityName.size() <= 140 &&
+             data.currencySymbol is string && data.currencySymbol.size() <= 10 &&
+             data.payFrequency in ['weekly', 'biweekly', 'semimonthly', 'monthly'];
+    }
+
+    function isValidEmployee(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.firstName is string && data.firstName.size() <= 60 &&
+             data.lastName is string && data.lastName.size() <= 60 &&
+             data.email is string && data.email.size() <= 100 &&
+             data.payType in ['hourly', 'salary'] &&
+             data.payRate is number && data.payRate >= 0 &&
+             data.status in ['active', 'on_leave', 'terminated'];
+    }
+
+    function isValidTimeEntry(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.employeeId is string && data.employeeId.size() <= 128 &&
+             data.date is string && data.date.size() <= 20 &&
+             data.regularHours is number && data.regularHours >= 0 &&
+             data.overtimeHours is number && data.overtimeHours >= 0 &&
+             data.status in ['pending', 'approved', 'rejected'];
+    }
+
+    function isValidPayRun(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.periodName is string && data.periodName.size() <= 100 &&
+             data.periodStart is string && data.periodStart.size() <= 20 &&
+             data.periodEnd is string && data.periodEnd.size() <= 20 &&
+             data.paymentDate is string && data.paymentDate.size() <= 20 &&
+             data.status in ['draft', 'completed', 'void'] &&
+             data.totalGross is number &&
+             data.totalNet is number;
+    }
+
+    function isValidPayslip(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.payRunId is string && data.payRunId.size() <= 128 &&
+             data.employeeId is string && data.employeeId.size() <= 128 &&
+             data.employeeName is string && data.employeeName.size() <= 120 &&
+             data.paymentDate is string && data.paymentDate.size() <= 20 &&
+             data.status in ['paid', 'pending', 'void'];
+    }
+
+    // Rules for Collections
+    match /settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId);
+      allow list: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(settingId) && isValidCompanySettings(incoming());
+      allow delete: if isSignedIn() && isValidId(settingId);
+    }
+
+    match /employees/{employeeId} {
+      allow get: if isSignedIn() && isValidId(employeeId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(employeeId) && isValidEmployee(incoming());
+      allow update: if isSignedIn() && isValidId(employeeId) && isValidEmployee(incoming());
+      allow delete: if isSignedIn() && isValidId(employeeId);
+    }
+
+    match /timeEntries/{timeEntryId} {
+      allow get: if isSignedIn() && isValidId(timeEntryId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(timeEntryId) && isValidTimeEntry(incoming());
+      allow update: if isSignedIn() && isValidId(timeEntryId) && isValidTimeEntry(incoming());
+      allow delete: if isSignedIn() && isValidId(timeEntryId);
+    }
+
+    match /payRuns/{payRunId} {
+      allow get: if isSignedIn() && isValidId(payRunId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(payRunId) && isValidPayRun(incoming());
+      allow update: if isSignedIn() && isValidId(payRunId) && isValidPayRun(incoming());
+      allow delete: if isSignedIn() && isValidId(payRunId);
+    }
+
+    match /payslips/{payslipId} {
+      allow get: if isSignedIn() && isValidId(payslipId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(payslipId) && isValidPayslip(incoming());
+      allow update: if isSignedIn() && isValidId(payslipId) && isValidPayslip(incoming());
+      allow delete: if isSignedIn() && isValidId(payslipId);
+    }
+
+    match /admins/{adminId} {
+      allow read: if isSignedIn() && isValidId(adminId);
+      allow write: if isAdmin() && isValidId(adminId);
+    }
+  }
+}
